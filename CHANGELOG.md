@@ -1,3 +1,20 @@
+## [2.0.1-plus.1](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...2.0.1-plus.1) — PlusPixelInjector
+
+First release of **PlusPixelInjector**, a fork of
+[hxreborn/PixelInjector](https://github.com/hxreborn/PixelInjector) v2.0.1.
+
+### Features
+
+* **systemui:** hide notification footer buttons (Clear all, notification history, settings and the silent notifications header). Ported from [Iconify](https://github.com/Mahmud0808/Iconify) by DrDisagree / Mahmud0808.
+* **systemui:** double tap to wake, suppressing single-tap wake. Ported from [PixelXpert](https://github.com/anirudhgupta109/PixelXpert-Next) by @siavash79, @ElTifo and @anirudhgupta109.
+* **systemui:** double tap the lock screen to sleep, without haptic feedback. Ported from PixelXpert by @siavash79, @ElTifo and @anirudhgupta109.
+* **systemui:** hide carrier text on the lock screen. Ported from PixelXpert by @siavash79, @ElTifo and @anirudhgupta109.
+
+### Bug Fixes
+
+* **systemui:** make double tap to wake reliable by hooking every `DozeTriggers.onSensor` overload, extending the double-tap window after `onDoubleTapEvent` and re-arming the tap sensor through a fallback trigger lookup.
+* **build:** fix the `checkHookImports` verification task on Windows by matching `file.invariantSeparatorsPath` instead of `file.path`.
+
 ## [2.0.1](https://github.com/hxreborn/PixelInjector/compare/v2.0.0...v2.0.1) (2026-12-02)
 
 ### Bug Fixes

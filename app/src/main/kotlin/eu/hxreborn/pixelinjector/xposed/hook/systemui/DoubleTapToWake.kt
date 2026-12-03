@@ -108,16 +108,22 @@ private fun XposedModule.installDoubleTapToWake(cl: ClassLoader): Boolean {
             chain.proceed()
         }
     }
-    onSensor.forEach { method -> hook(method).intercept { it.handleSensor() } }
+    // Hook EVERY onSensor overload — not just the first one found.
+    // Some ROMs add extra overloads, and hooking only the first one loses taps intermittently (the original bug that PixelXpert fixed).
+    onSensor.forEach { method ->
+        hook(method).intercept { chain ->
+            chain.proceed()
+            chain.handleSensor(chain.thisObject, (chain.getArg(0) as? Number)?.toInt() ?: REASON_SENSOR_TAP)
+        }
+    }
     if (sensor != null && pulseReasonField != null) hookTriggerSensor(sensor)
     return true
 }
 
-private fun XposedInterface.Chain.handleSensor(): Any? {
+private fun XposedInterface.Chain.handleSensor(view: Any?, reason: Int): Any? {
     if (!switch.enabled) return proceed()
-    val reason = (getArg(0) as? Number)?.toInt() ?: return proceed()
     if (reason != REASON_SENSOR_TAP) return proceed()
-    captureTrigger(thisObject)
+    captureTrigger(view)
     if (!doubleTap) {
         listenAgain()
         doubleTap = true

@@ -1,12 +1,11 @@
 package eu.hxreborn.pixelinjector.xposed.hook
 
 import android.annotation.SuppressLint
+
 import android.content.Context
 import android.os.Bundle
 import android.os.PowerManager
 import android.os.SystemClock
-import android.os.VibrationEffect
-import android.os.Vibrator
 import android.view.KeyEvent
 import eu.hxreborn.pixelinjector.util.detail
 import eu.hxreborn.pixelinjector.xposed.Logger
@@ -27,9 +26,6 @@ internal class SleepTrigger(
     fun sleep(context: Context) {
         if (!pending.compareAndSet(false, true)) return
         try {
-            context
-                .getSystemService(Vibrator::class.java)
-                ?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
             if (viaRoot) {
                 thread(name = "PixelInjector-$tweak") {
                     try {
@@ -114,3 +110,8 @@ private fun runRootCommand(command: String): Pair<Int, String> {
         if (process.isAlive) process.destroyForcibly()
     }
 }
+
+
+
+
+
