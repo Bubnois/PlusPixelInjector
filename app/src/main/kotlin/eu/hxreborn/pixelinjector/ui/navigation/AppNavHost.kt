@@ -76,6 +76,7 @@ import eu.hxreborn.pixelinjector.ui.editor.AppsSheet
 import eu.hxreborn.pixelinjector.ui.editor.DownloadChipSheet
 import eu.hxreborn.pixelinjector.ui.editor.EmptyShadeSheet
 import eu.hxreborn.pixelinjector.ui.editor.FingerprintIconSheet
+import eu.hxreborn.pixelinjector.ui.editor.NotificationFooterSheet
 import eu.hxreborn.pixelinjector.ui.editor.NowPlayingChipSheet
 import eu.hxreborn.pixelinjector.ui.editor.RulesEditorScreen
 import eu.hxreborn.pixelinjector.ui.editor.SoundSheet
@@ -400,6 +401,22 @@ private fun AppNavigation(
                         onHideLockedChange = { viewModel.save(Prefs.DOWNLOAD_CHIP_HIDE_LOCKED, it) },
                         onHideHeadsUpChange = { viewModel.save(Prefs.DOWNLOAD_CHIP_HIDE_HEADS_UP, it) },
                         onHideStatusIconChange = { viewModel.save(Prefs.DOWNLOAD_CHIP_HIDE_STATUS_ICON, it) },
+                    )
+                }
+                entry<Destination.NotificationFooterEditor>(metadata = BottomSheetSceneStrategy.bottomSheet()) {
+                    NotificationFooterSheet(
+                        hideClear = prefs[Prefs.NOTIFICATION_FOOTER_HIDE_CLEAR],
+                        hideHistory = prefs[Prefs.NOTIFICATION_FOOTER_HIDE_HISTORY],
+                        hideSettings = prefs[Prefs.NOTIFICATION_FOOTER_HIDE_SETTINGS],
+                        hideSilent = prefs[Prefs.NOTIFICATION_FOOTER_HIDE_SILENT],
+                        onHideClearChange = { viewModel.save(Prefs.NOTIFICATION_FOOTER_HIDE_CLEAR, it) },
+                        onHideHistoryChange = {
+                            viewModel.save(Prefs.NOTIFICATION_FOOTER_HIDE_HISTORY, it)
+                        },
+                        onHideSettingsChange = {
+                            viewModel.save(Prefs.NOTIFICATION_FOOTER_HIDE_SETTINGS, it)
+                        },
+                        onHideSilentChange = { viewModel.save(Prefs.NOTIFICATION_FOOTER_HIDE_SILENT, it) },
                     )
                 }
                 entry<Destination.BetterfoxEditor> { destination ->

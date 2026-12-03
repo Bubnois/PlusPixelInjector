@@ -33,6 +33,14 @@
     <string name="empty_shade_icon_label">Ikon</string>
     <string name="tweak_expand_notifications">Selalu perluas notifikasi</string>
     <string name="tweak_expand_notifications_desc">Membuka notifikasi dalam keadaan diperluas</string>
+    <string name="tweak_notification_footer">Sembunyikan tombol footer notifikasi</string>
+    <string name="tweak_notification_footer_desc">Menyembunyikan tombol di bawah tumpukan notifikasi</string>
+    <string name="tweak_notification_footer_edit">Tombol yang disembunyikan</string>
+    <string name="notification_footer_clear_all">Hapus semua</string>
+    <string name="notification_footer_history">Riwayat notifikasi</string>
+    <string name="notification_footer_settings">Pengaturan</string>
+    <string name="notification_footer_silent">Header notifikasi senyap</string>
+    <string name="notification_footer_none">Tidak ada tombol yang dipilih</string>
     <string name="tweak_ongoing_no_dismiss">Sematkan notifikasi berlangsung</string>
     <string name="tweak_ongoing_no_dismiss_desc">Mencegah penghapusan notifikasi yang sedang berjalan seperti media dan VPN dengan usapan</string>
     <string name="tweak_hide_dnd_icon">Sembunyikan ikon Jangan Ganggu</string>

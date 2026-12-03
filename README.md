@@ -49,6 +49,7 @@ I test on Pixel phones. If a tweak fails on another ROM, please refer to [Report
 - **Mute screenshot sound**: skips the screenshot shutter sound.
 - **Empty shade message**: replaces the empty shade's trophy and text with your own. Android 17 only.
 - **Always expand notifications**: opens notifications expanded.
+- **Hide notification footer buttons**: hides Clear all, notification history, settings and the silent section header under the notification stack. Ported from [Iconify](https://github.com/Mahmud0808/Iconify).
 - **Pin ongoing notifications**: stops swiping away ongoing notifications like media and VPN.
 - **Charging details**: adds watts, volts, amps and temperature to the lock screen charging text.
 - **Now playing chip**: shows the playing track in a status bar chip that scrolls long titles, with your own font and colors.
@@ -57,6 +58,9 @@ I test on Pixel phones. If a tweak fails on another ROM, please refer to [Report
 - **Hide shortcut circles**: removes the circle behind the lock screen shortcuts while they're off.
 - **Heads-up duration**: sets how long heads-up notifications show.
 - **Double tap status bar to sleep**: double tap empty status bar space to sleep.
+- **Double tap to wake**: wakes the phone only on a double tap, disabling single tap to wake. Ported from [PixelXpert](https://github.com/PixelXpert/PixelXpert).
+- **Double tap lock screen to sleep**: double tap the lock screen to sleep. Ported from [PixelXpert](https://github.com/PixelXpert/PixelXpert).
+- **Hide carrier text**: removes the carrier name from the lock screen.
 - **Biometric Bypass**: confirms the biometric prompt after a face unlock. Same hook as <img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/modules/biometric-bypass.png" width="16" alt=""> [biometric-bypass](https://github.com/hxreborn/biometric-bypass).
 
 ### <img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/icons/android.svg" width="20" alt=""> System Framework

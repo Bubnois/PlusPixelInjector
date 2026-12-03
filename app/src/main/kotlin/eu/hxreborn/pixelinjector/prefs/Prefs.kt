@@ -35,6 +35,27 @@ object Prefs {
     val EMPTY_SHADE_TEXT = StringPref("systemui.emptyShade.text", "No notifications").register()
     val EMPTY_SHADE_ICON_PATH = StringPref("systemui.emptyShade.iconPath", "").register()
     val EXPAND_NOTIFICATIONS = BoolPref("systemui.expandNotifications", false).register()
+    val NOTIFICATION_FOOTER = BoolPref("systemui.notificationFooter", false).register()
+    val NOTIFICATION_FOOTER_HIDE_CLEAR =
+        BoolPref(
+            "systemui.notificationFooter.hideClear",
+            true,
+        ).register()
+    val NOTIFICATION_FOOTER_HIDE_HISTORY =
+        BoolPref(
+            "systemui.notificationFooter.hideHistory",
+            true,
+        ).register()
+    val NOTIFICATION_FOOTER_HIDE_SETTINGS =
+        BoolPref(
+            "systemui.notificationFooter.hideSettings",
+            true,
+        ).register()
+    val NOTIFICATION_FOOTER_HIDE_SILENT =
+        BoolPref(
+            "systemui.notificationFooter.hideSilent",
+            false,
+        ).register()
     val ONGOING_NO_DISMISS = BoolPref("systemui.ongoingNoDismiss", false).register()
     val HIDE_DND_ICON = BoolPref("systemui.hideDndIcon", false).register()
     val TUNER_ICONS = BoolPref("systemui.tunerIcons", false).register()
@@ -122,6 +143,13 @@ object Prefs {
     val FINGERPRINT_TINT = BoolPref("systemui.fingerprintIcon.tint", false).register()
     val HIDE_SHORTCUT_CIRCLES = BoolPref("systemui.hideShortcutCircles", false).register()
     val STATUS_BAR_DOUBLE_TAP = BoolPref("systemui.statusBarDoubleTap", false).register()
+    val DOUBLE_TAP_TO_WAKE = BoolPref("systemui.doubleTapToWake", false).register()
+    val DOUBLE_TAP_SLEEP_LOCKSCREEN =
+        BoolPref(
+            "systemui.doubleTapSleepLockscreen",
+            false,
+        ).register()
+    val HIDE_CARRIER_TEXT = BoolPref("systemui.hideCarrierText", false).register()
     val NEW_TASK = BoolPref("system.newTask", false).register()
     val NEW_TASK_RULES = StringPref("system.newTask.rules", "").register()
     val CLIPBOARD = BoolPref("system.clipboard", false).register()

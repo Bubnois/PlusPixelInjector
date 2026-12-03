@@ -40,6 +40,9 @@ sealed interface Destination : NavKey {
     data object DownloadChipEditor : Destination
 
     @Serializable
+    data object NotificationFooterEditor : Destination
+
+    @Serializable
     data class BetterfoxEditor(
         val packageName: String,
     ) : Destination

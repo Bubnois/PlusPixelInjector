@@ -23,13 +23,17 @@ import eu.hxreborn.pixelinjector.xposed.hook.system.forceNewTask
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.autoBrightness
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.biometricBypass
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.chargingDetails
+import eu.hxreborn.pixelinjector.xposed.hook.systemui.doubleTapSleepLockscreen
+import eu.hxreborn.pixelinjector.xposed.hook.systemui.doubleTapToWake
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.downloadChip
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.emptyShade
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.expandNotifications
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.fingerprintIcon
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.headsUpDuration
+import eu.hxreborn.pixelinjector.xposed.hook.systemui.hideCarrierText
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.hideDndIcon
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.hideShortcutCircles
+import eu.hxreborn.pixelinjector.xposed.hook.systemui.notificationFooter
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.nowPlayingChip
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.ongoingNoDismiss
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.pillShot
@@ -46,6 +50,7 @@ internal val tweaks: List<Tweak> =
         screenshotSound,
         emptyShade,
         expandNotifications,
+        notificationFooter,
         ongoingNoDismiss,
         hideDndIcon,
         tunerIcons,
@@ -56,6 +61,9 @@ internal val tweaks: List<Tweak> =
         fingerprintIcon,
         hideShortcutCircles,
         statusBarDoubleTap,
+        doubleTapToWake,
+        doubleTapSleepLockscreen,
+        hideCarrierText,
         forceNewTask,
         clipboardAllowlist,
         crtScreenOff,

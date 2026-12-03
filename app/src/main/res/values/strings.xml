@@ -33,6 +33,14 @@
     <string name="empty_shade_icon_label">Icon</string>
     <string name="tweak_expand_notifications">Always expand notifications</string>
     <string name="tweak_expand_notifications_desc">Opens notifications expanded</string>
+    <string name="tweak_notification_footer">Hide notification footer buttons</string>
+    <string name="tweak_notification_footer_desc">Hides the buttons shown under the notification stack</string>
+    <string name="tweak_notification_footer_edit">Buttons to hide</string>
+    <string name="notification_footer_clear_all">Clear all</string>
+    <string name="notification_footer_history">Notification history</string>
+    <string name="notification_footer_settings">Settings</string>
+    <string name="notification_footer_silent">Silent notifications header</string>
+    <string name="notification_footer_none">No buttons selected</string>
     <string name="tweak_ongoing_no_dismiss">Pin ongoing notifications</string>
     <string name="tweak_ongoing_no_dismiss_desc">Stops swiping away ongoing notifications like media and VPN</string>
     <string name="tweak_hide_dnd_icon">Hide Do Not Disturb icon</string>
@@ -71,6 +79,12 @@
     <string name="tweak_heads_up_seconds_desc">Stock is 5 seconds</string>
     <string name="tweak_status_bar_double_tap">Double tap status bar to sleep</string>
     <string name="tweak_status_bar_double_tap_desc">Sleeps the phone on a double tap of the status bar</string>
+    <string name="tweak_double_tap_wake">Double tap to wake</string>
+    <string name="tweak_double_tap_wake_desc">Wakes the phone only on a double tap. Disables single-tap to wake</string>
+    <string name="tweak_double_tap_sleep_lockscreen">Double tap lock screen to sleep</string>
+    <string name="tweak_double_tap_sleep_lockscreen_desc">Sleeps the phone on a double tap of the lock screen</string>
+    <string name="tweak_hide_carrier_text">Hide carrier text</string>
+    <string name="tweak_hide_carrier_text_desc">Removes the carrier name from the lock screen</string>
     <string name="tweak_new_task">Force NEW_TASK</string>
     <string name="tweak_new_task_desc">Starts matching activities with NEW_TASK</string>
     <string name="tweak_new_task_rules">NEW_TASK rules</string>

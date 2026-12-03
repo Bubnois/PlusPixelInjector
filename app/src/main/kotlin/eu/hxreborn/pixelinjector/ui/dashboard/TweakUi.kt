@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Public
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Screenshot
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SignalCellularOff
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Tune
@@ -174,6 +176,34 @@ val tweakUis: List<TweakUi> =
             TweakGroup.SYSTEM_UI,
         ),
         TweakUi(
+            "NotificationFooter",
+            Prefs.NOTIFICATION_FOOTER,
+            R.string.tweak_notification_footer,
+            R.string.tweak_notification_footer_desc,
+            TweakGroup.SYSTEM_UI,
+            editor =
+                TweakEditor(
+                    R.string.tweak_notification_footer_edit,
+                    null,
+                    Destination.NotificationFooterEditor,
+                ) { prefs, resources ->
+                    buildList {
+                        if (prefs[Prefs.NOTIFICATION_FOOTER_HIDE_CLEAR]) {
+                            add(resources.getString(R.string.notification_footer_clear_all))
+                        }
+                        if (prefs[Prefs.NOTIFICATION_FOOTER_HIDE_HISTORY]) {
+                            add(resources.getString(R.string.notification_footer_history))
+                        }
+                        if (prefs[Prefs.NOTIFICATION_FOOTER_HIDE_SETTINGS]) {
+                            add(resources.getString(R.string.notification_footer_settings))
+                        }
+                        if (prefs[Prefs.NOTIFICATION_FOOTER_HIDE_SILENT]) {
+                            add(resources.getString(R.string.notification_footer_silent))
+                        }
+                    }.joinToString().ifEmpty { resources.getString(R.string.notification_footer_none) }
+                },
+        ),
+        TweakUi(
             "OngoingNoDismiss",
             Prefs.ONGOING_NO_DISMISS,
             R.string.tweak_ongoing_no_dismiss,
@@ -263,6 +293,27 @@ val tweakUis: List<TweakUi> =
             Prefs.STATUS_BAR_DOUBLE_TAP,
             R.string.tweak_status_bar_double_tap,
             R.string.tweak_status_bar_double_tap_desc,
+            TweakGroup.SYSTEM_UI,
+        ),
+        TweakUi(
+            "DoubleTapToWake",
+            Prefs.DOUBLE_TAP_TO_WAKE,
+            R.string.tweak_double_tap_wake,
+            R.string.tweak_double_tap_wake_desc,
+            TweakGroup.SYSTEM_UI,
+        ),
+        TweakUi(
+            "DoubleTapSleepLockscreen",
+            Prefs.DOUBLE_TAP_SLEEP_LOCKSCREEN,
+            R.string.tweak_double_tap_sleep_lockscreen,
+            R.string.tweak_double_tap_sleep_lockscreen_desc,
+            TweakGroup.SYSTEM_UI,
+        ),
+        TweakUi(
+            "HideCarrierText",
+            Prefs.HIDE_CARRIER_TEXT,
+            R.string.tweak_hide_carrier_text,
+            R.string.tweak_hide_carrier_text_desc,
             TweakGroup.SYSTEM_UI,
         ),
         TweakUi(
@@ -445,6 +496,7 @@ private val tweakSymbols: Map<String, ImageVector> =
         "ScreenshotSound" to Icons.Outlined.VolumeOff,
         "EmptyShade" to Icons.Outlined.EditNotifications,
         "ExpandNotifications" to Icons.Outlined.UnfoldMore,
+        "NotificationFooter" to Icons.Outlined.NotificationsOff,
         "OngoingNoDismiss" to Icons.Outlined.PushPin,
         "HideDndIcon" to Icons.Outlined.DoNotDisturbOff,
         "TunerIcons" to Icons.Outlined.Tune,
@@ -455,6 +507,9 @@ private val tweakSymbols: Map<String, ImageVector> =
         "NowPlayingChip" to Icons.Outlined.MusicNote,
         "DownloadChip" to Icons.Outlined.Download,
         "StatusBarDoubleTap" to Icons.Outlined.TouchApp,
+        "DoubleTapToWake" to Icons.Outlined.TouchApp,
+        "DoubleTapSleepLockscreen" to Icons.Outlined.Bedtime,
+        "HideCarrierText" to Icons.Outlined.SignalCellularOff,
         "ForceNewTask" to Icons.Outlined.Layers,
         "ClipboardAllowlist" to Icons.Outlined.ContentPaste,
         "CrtScreenOff" to Icons.Outlined.Tv,
