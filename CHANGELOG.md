@@ -1,19 +1,26 @@
-## [2.0.1-plus.1](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...2.0.1-plus.1) — PlusPixelInjector
+## [2.0.1-plus.1](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...2.0.1-plus.1) — PlusPixelInjector (2026-12-04)
 
 First release of **PlusPixelInjector**, a fork of
 [hxreborn/PixelInjector](https://github.com/hxreborn/PixelInjector) v2.0.1.
 
 ### Features
 
-* **systemui:** hide notification footer buttons (Clear all, notification history, settings and the silent notifications header). Ported from [Iconify](https://github.com/Mahmud0808/Iconify) by DrDisagree / Mahmud0808.
-* **systemui:** double tap to wake, suppressing single-tap wake. Ported from [PixelXpert](https://github.com/anirudhgupta109/PixelXpert-Next) by @siavash79, @ElTifo and @anirudhgupta109.
+* **systemui:** hide the notification footer buttons (Clear all, notification history, notification settings) and the silent notifications header. Ported from [Iconify](https://github.com/Mahmud0808/Iconify) by DrDisagree / Mahmud0808.
+* **systemui:** double tap to wake while single taps are ignored. Hooks `PulsingGestureListener.onSingleTapUp` and every `DozeTriggers.onSensor` overload, using a 1.5 s double-tap window (extended to 2 s once `onDoubleTapEvent` confirms a real double tap), with independent windows for the gesture and doze-sensor paths. Ported from [PixelXpert](https://github.com/anirudhgupta109/PixelXpert-Next) by @siavash79, @ElTifo and @anirudhgupta109.
 * **systemui:** double tap the lock screen to sleep, without haptic feedback. Ported from PixelXpert by @siavash79, @ElTifo and @anirudhgupta109.
 * **systemui:** hide carrier text on the lock screen. Ported from PixelXpert by @siavash79, @ElTifo and @anirudhgupta109.
 
 ### Bug Fixes
 
-* **systemui:** make double tap to wake reliable by hooking every `DozeTriggers.onSensor` overload, extending the double-tap window after `onDoubleTapEvent` and re-arming the tap sensor through a live `DozeTriggers → DozeSensors → TriggerSensor` lookup, so it keeps working after SystemUI restarts and module hot reloads instead of only until the next reboot.
+* **systemui:** keep double tap to wake working after prolonged idle, SystemUI restarts and module hot reloads. The live `DozeSensors$TriggerSensor` is now resolved from `DozeTriggers → DozeSensors → mTriggerSensors` on every first tap, re-armed with `updateListening()`, and the tap is only swallowed when the sensor reports `mRegistered`, so tap-to-wake can no longer end up permanently disabled.
+* **systemui:** fix double tap to wake needing many taps after the device sits idle for a while. The touch controller reports the first taps late after deep sleep, so the old 400 ms window kept expiring and every tap became a new first tap. The window is now 1.5 s (2 s after `onDoubleTapEvent`), the gesture and doze-sensor paths keep separate windows, the state uses `elapsedRealtime()` so it cannot survive a suspend, and the sensor is re-checked 150 ms after re-arming.
+* **systemui:** stop restoring a stale `TriggerSensor` across hot reloads; a restored instance can belong to a dead `DozeSensors` object and silently break re-arming.
 * **build:** fix the `checkHookImports` verification task on Windows by matching `file.invariantSeparatorsPath` instead of `file.path`.
+
+### Credits
+
+* Base project: [hxreborn/PixelInjector](https://github.com/hxreborn/PixelInjector) v2.0.1.
+* Gesture and notification tweaks: Iconify and PixelXpert-Next, as credited per feature above.
 
 ## [2.0.1](https://github.com/hxreborn/PixelInjector/compare/v2.0.0...v2.0.1) (2026-12-02)
 

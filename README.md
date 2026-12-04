@@ -13,9 +13,30 @@
 
 <p align="center">Always-on Pixel fixes in one Xposed module</p>
 
-> **PlusPixelInjector** is a fork of [PixelInjector](https://github.com/hxreborn/PixelInjector)
-> by hxreborn, based on **v2.0.1**. The tweaks listed with an attribution below were
-> ported into this fork by dmdey. All credits go to their original authors.
+
+## PlusPixelInjector additions
+
+Fork of [PixelInjector](https://github.com/hxreborn/PixelInjector) v2.0.1 by hxreborn.
+
+### Preferences
+
+All keys below are `BoolPref` entries registered in `Prefs.kt`, scoped to `systemui`:
+
+- `systemui.notificationFooter` - master switch. With all three button keys below enabled the whole footer button container is hidden with `GONE`; with at least one disabled only the enabled buttons are hidden.
+- `systemui.notificationFooter.hideClear` - Clear all button.
+- `systemui.notificationFooter.hideHistory` - notification history button.
+- `systemui.notificationFooter.hideSettings` - notification settings button.
+- `systemui.notificationFooter.hideSilent` - silent notifications section header (`SectionHeaderView`, `GONE` plus an `OnDrawListener`). Independent of the three button keys.
+- `systemui.doubleTapToWake` - blocks single-tap wake via `PulsingGestureListener.onSingleTapUp`, hooks every `DozeTriggers.onSensor` overload for reason 9, resolves the live `DozeSensors$TriggerSensor` from the `DozeTriggers → DozeSensors → TriggerSensor` graph and re-arms it with `updateListening` on every first tap (survives SystemUI restarts and hot reloads). 1.5 s double-tap window (2 s after `onDoubleTapEvent`), independent windows for the gesture and doze-sensor paths, and a re-arm retry so slow taps after deep idle still wake the device.
+- `systemui.doubleTapSleepLockscreen` - `PulsingGestureListener.onDoubleTapEvent`, `SleepTrigger` calls `lockNow` then `goToSleep`, 500 ms debounce, no vibration.
+- `systemui.hideCarrierText` - clears `CarrierTextController.mView` text, suppresses callback `updateCarrierInfo`, restores via `updateCarrierText`.
+
+### Sources
+
+- Notification footer: [Iconify](https://github.com/Mahmud0808/Iconify), DrDisagree / Mahmud0808.
+- Double tap wake, double tap lock screen sleep, hide carrier text: [PixelXpert-Next](https://github.com/anirudhgupta109/PixelXpert-Next), @siavash79, @ElTifo, @anirudhgupta109.
+- Base project: [hxreborn/PixelInjector](https://github.com/hxreborn/PixelInjector) v2.0.1.
+
 
 <details>
 <summary><img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/icons/photo_library.svg" width="20" alt=""> Screenshots</summary>
@@ -53,7 +74,6 @@ I test on Pixel phones. If a tweak fails on another ROM, please refer to [Report
 - **Mute screenshot sound**: skips the screenshot shutter sound.
 - **Empty shade message**: replaces the empty shade's trophy and text with your own. Android 17 only.
 - **Always expand notifications**: opens notifications expanded.
-- **Hide notification footer buttons**: hides Clear all, notification history, settings and the silent section header under the notification stack. Ported from [Iconify](https://github.com/Mahmud0808/Iconify) by DrDisagree / Mahmud0808.
 - **Pin ongoing notifications**: stops swiping away ongoing notifications like media and VPN.
 - **Charging details**: adds watts, volts, amps and temperature to the lock screen charging text.
 - **Now playing chip**: shows the playing track in a status bar chip that scrolls long titles, with your own font and colors.
@@ -62,9 +82,6 @@ I test on Pixel phones. If a tweak fails on another ROM, please refer to [Report
 - **Hide shortcut circles**: removes the circle behind the lock screen shortcuts while they're off.
 - **Heads-up duration**: sets how long heads-up notifications show.
 - **Double tap status bar to sleep**: double tap empty status bar space to sleep.
-- **Double tap to wake**: wakes the phone only on a double tap, disabling single tap to wake. Ported from [PixelXpert](https://github.com/anirudhgupta109/PixelXpert-Next) by @siavash79, @ElTifo and @anirudhgupta109.
-- **Double tap lock screen to sleep**: double tap the lock screen to sleep. Ported from [PixelXpert](https://github.com/anirudhgupta109/PixelXpert-Next) by @siavash79, @ElTifo and @anirudhgupta109.
-- **Hide carrier text**: removes the carrier name from the lock screen. Ported from [PixelXpert](https://github.com/anirudhgupta109/PixelXpert-Next) by @siavash79, @ElTifo and @anirudhgupta109.
 - **Biometric Bypass**: confirms the biometric prompt after a face unlock. Same hook as <img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/modules/biometric-bypass.png" width="16" alt=""> [biometric-bypass](https://github.com/hxreborn/biometric-bypass).
 
 ### <img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/icons/android.svg" width="20" alt=""> System Framework

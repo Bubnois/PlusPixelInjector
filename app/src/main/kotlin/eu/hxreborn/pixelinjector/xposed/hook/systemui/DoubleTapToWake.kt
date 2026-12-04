@@ -3,6 +3,7 @@ package eu.hxreborn.pixelinjector.xposed.hook.systemui
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import eu.hxreborn.pixelinjector.Target
 import eu.hxreborn.pixelinjector.prefs.Prefs
 import eu.hxreborn.pixelinjector.util.detail
@@ -21,11 +22,19 @@ private const val PULSING_LISTENER = "com.android.systemui.shade.PulsingGestureL
 private const val DOZE_TRIGGERS = "com.android.systemui.doze.DozeTriggers"
 private const val TRIGGER_SENSOR = "com.android.systemui.doze.DozeSensors\$TriggerSensor"
 private const val REASON_SENSOR_TAP = 9
-private const val DOUBLE_TAP_WINDOW_MS = 400L
+
+// A 400 ms window is too tight after the touch controller wakes from its
+// low-power state: the second tap arrives later, is treated as a new first tap
+// and swallowed, so the device needs several taps before it finally wakes.
+private const val DOUBLE_TAP_WINDOW_MS = 1_500L
 
 // A real GestureDetector double tap can be seen before the second hardware tap
 // sensor event arrives. Keep the window open longer in that case, like PixelXpert.
-private const val DOUBLE_TAP_EXTENDED_MS = 1_000L
+private const val DOUBLE_TAP_EXTENDED_MS = 2_000L
+
+// Re-check the sensor shortly after swallowing a tap. A doze state transition
+// can unregister the trigger between our re-arm and the second tap.
+private const val REARM_RETRY_MS = 150L
 
 @Volatile private var touchTrigger: Any? = null
 
@@ -33,13 +42,19 @@ private const val DOUBLE_TAP_EXTENDED_MS = 1_000L
 
 @Volatile private var updateListening: Method? = null
 
-@Volatile private var doubleTap = false
-
 @Volatile private var warnNoTrigger = false
+
+// onSingleTapUp(MotionEvent) delegates to onSingleTapUp(float, float); both are
+// hooked, so guard the nested call and count one physical tap only once.
+@Volatile private var dispatchingGesture = false
 
 private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
-@Volatile private var reset: Runnable? = null
+// A physical tap can reach SystemUI through two independent paths: the pulsing
+// gesture listener and the doze tap sensor. Keep a separate window per path so
+// one physical tap observed by both paths is not mistaken for a pair.
+private val sensorGate = TapGate("sensor")
+private val gestureGate = TapGate("gesture")
 
 private val switch =
     Switch(Prefs.DOUBLE_TAP_TO_WAKE) { enabled ->
@@ -93,14 +108,28 @@ private fun XposedModule.installDoubleTapToWake(cl: ClassLoader): Boolean {
     )
     singleTap.forEach { method ->
         hook(method).intercept { chain ->
-            if (switch.enabled) false else chain.proceed()
+            if (!switch.enabled) return@intercept chain.proceed()
+            if (dispatchingGesture) return@intercept chain.proceed()
+            // The first tap only opens the window; the second one wakes.
+            // A slow double tap is reported as two single taps, and the doze
+            // sensor path may not see it, so count the gesture taps as well.
+            if (!gestureGate.acceptTap()) return@intercept false
+            dispatchingGesture = true
+            try {
+                chain.proceed()
+            } finally {
+                dispatchingGesture = false
+            }
         }
     }
     doubleTapEvent.forEach { method ->
         hook(method).intercept { chain ->
-            if (switch.enabled && doubleTap) {
-                cancelReset()
-                scheduleReset(DOUBLE_TAP_EXTENDED_MS)
+            if (switch.enabled) {
+                // The gesture listener already saw a real double tap; drop its
+                // window and keep the sensor window open until the delayed
+                // second hardware event arrives.
+                gestureGate.clear()
+                sensorGate.extend(DOUBLE_TAP_EXTENDED_MS)
             }
             chain.proceed()
         }
@@ -112,7 +141,7 @@ private fun XposedModule.installDoubleTapToWake(cl: ClassLoader): Boolean {
             if (!switch.enabled) return@intercept chain.proceed()
             val reason = (chain.getArg(0) as? Number)?.toInt() ?: return@intercept chain.proceed()
             if (reason != REASON_SENSOR_TAP) return@intercept chain.proceed()
-            if (!doubleTap) {
+            if (!sensorGate.acceptTap()) {
                 // Resolve the live TriggerSensor from the DozeTriggers instance that
                 // delivered this event. DozeSensors (and its TriggerSensor array) can be
                 // rebuilt on SystemUI restart or hot reload, and a stale reference makes
@@ -121,22 +150,19 @@ private fun XposedModule.installDoubleTapToWake(cl: ClassLoader): Boolean {
                 captureTrigger(chain.thisObject)
                 val rearmed = listenAgain()
                 Logger.info(
-                    "tap tweak=$TWEAK phase=first" +
-                        Logger.field("trigger", touchTrigger != null) +
-                        Logger.field("rearmed", rearmed),
+                    "tap path=sensor phase=first trigger=${touchTrigger != null} rearmed=$rearmed",
                 )
                 if (!rearmed) {
                     // Never swallow a tap we cannot re-arm: otherwise a single tap would
                     // disable tap-to-wake until the next SystemUI restart.
+                    sensorGate.clear()
+                    Logger.warn("tap path=sensor rearm failed action=pass-through")
                     return@intercept chain.proceed()
                 }
-                doubleTap = true
-                scheduleReset(DOUBLE_TAP_WINDOW_MS)
+                scheduleRearmCheck()
                 null
             } else {
-                Logger.info("tap tweak=$TWEAK phase=second")
-                cancelReset()
-                doubleTap = false
+                Logger.info("tap path=sensor phase=second trigger=${touchTrigger != null}")
                 chain.proceed()
             }
         }
@@ -255,7 +281,7 @@ private fun listenAgain(): Boolean {
         // would make tap-to-wake dead until the next SystemUI restart.
         val registered = readBooleanField(trigger, "mRegistered") ?: true
         if (!registered) {
-            Logger.warn("listen skipped tweak=$TWEAK reason=not-registered")
+            Logger.warn("listen skipped tweak=$TWEAK reason=not-registered trigger=$trigger")
         }
         registered
     } catch (e: Exception) {
@@ -267,6 +293,19 @@ private fun listenAgain(): Boolean {
     }
 }
 
+private fun scheduleRearmCheck() {
+    val check =
+        Runnable {
+            if (!switch.enabled || !sensorGate.pending) return@Runnable
+            val trigger = touchTrigger ?: return@Runnable
+            val registered = readBooleanField(trigger, "mRegistered") ?: return@Runnable
+            if (registered) return@Runnable
+            Logger.warn("rearm retry tweak=$TWEAK trigger=$trigger")
+            listenAgain()
+        }
+    mainHandler.postDelayed(check, REARM_RETRY_MS)
+}
+
 private fun readBooleanField(
     instance: Any,
     name: String,
@@ -275,25 +314,68 @@ private fun readBooleanField(
         instance.javaClass.findFieldUpward(name)?.getBoolean(instance)
     }.getOrNull()
 
-private fun scheduleReset(delay: Long) {
-    val runnable =
-        Runnable {
-            doubleTap = false
-            reset = null
-        }
-    reset?.let(mainHandler::removeCallbacks)
-    reset = runnable
-    mainHandler.postDelayed(runnable, delay)
-}
-
-private fun cancelReset() {
-    reset?.let(mainHandler::removeCallbacks)
-    reset = null
-}
-
 private fun resetDoubleTap() {
     mainHandler.post {
-        cancelReset()
-        doubleTap = false
+        sensorGate.clear()
+        gestureGate.clear()
+    }
+}
+
+// Tracks a two-tap sequence on one input path. The first tap is swallowed and
+// the window opens; a tap inside the window is allowed through. elapsedRealtime
+// is used instead of uptime so a window that spans a suspend expires correctly.
+private class TapGate(
+    private val path: String,
+) {
+    @Volatile private var since = 0L
+
+    @Volatile private var window = DOUBLE_TAP_WINDOW_MS
+
+    private var reset: Runnable? = null
+
+    val pending: Boolean
+        get() = since != 0L
+
+    /** @return true when this tap completes a double tap and must be handled normally. */
+    fun acceptTap(): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        if (since != 0L) {
+            val age = now - since
+            if (age in 0..window) {
+                Logger.info("tap path=$path phase=second age=${age}ms")
+                clear()
+                return true
+            }
+            Logger.info("tap path=$path phase=expired age=${age}ms window=${window}ms")
+            clear()
+        }
+        since = now
+        window = DOUBLE_TAP_WINDOW_MS
+        val runnable =
+            Runnable {
+                Logger.info("tap path=$path phase=timeout window=$window")
+                since = 0L
+                reset = null
+            }
+        reset?.let(mainHandler::removeCallbacks)
+        reset = runnable
+        mainHandler.postDelayed(runnable, window)
+        Logger.info("tap path=$path phase=first window=${window}ms")
+        return false
+    }
+
+    fun extend(ms: Long) {
+        if (since == 0L) return
+        window = ms
+        val runnable = reset ?: return
+        mainHandler.removeCallbacks(runnable)
+        mainHandler.postDelayed(runnable, ms)
+        Logger.info("tap path=$path phase=extended window=${ms}ms")
+    }
+
+    fun clear() {
+        reset?.let(mainHandler::removeCallbacks)
+        reset = null
+        since = 0L
     }
 }
