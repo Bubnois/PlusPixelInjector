@@ -1,3 +1,28 @@
+## [2.0.1-plus.4](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...2.0.1-plus.4) — PlusPixelInjector (2026-12-04)
+
+### Bug Fixes
+
+* **systemui:** read the wake reason of `PowerInteractor#wakeUpIfDozing` by type instead of by position. Newer builds declare it as `(int, String)` while the code expected `(String, int)`, so the reason string was never found and single-tap wake was not blocked at all.
+* **systemui:** log the unmatched doze reason so a device-specific wake path is visible in the module log.
+
+## [2.0.1-plus.3](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...2.0.1-plus.3) — PlusPixelInjector (2026-12-04)
+
+### Bug Fixes
+
+* **systemui:** stop swallowing `PulsingGestureListener.onSingleTapUp`. Some ROMs run their own double-tap detection inside that callback, so returning early there broke double tap completely. Gesture callbacks are now only observed; the first single tap is stopped at `PowerInteractor.wakeUpIfDozing`, and a confirmed `PULSING_DOUBLE_TAP` passes straight through.
+* **systemui:** use independent 1.5 s windows for the gesture and doze-sensor wake paths with `elapsedRealtime()`, and keep the doze sensor entirely untouched so AOSP always re-arms it.
+
+## [2.0.1-plus.2](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...2.0.1-plus.2) — PlusPixelInjector (2026-12-04)
+
+**PlusPixelInjector** is a fork of
+[hxreborn/PixelInjector](https://github.com/hxreborn/PixelInjector) v2.0.1.
+
+### Bug Fixes
+
+* **systemui:** rewrite double tap to wake from scratch so it keeps working after the screen has been off for a while. The previous port swallowed `DozeTriggers.onSensor` and manually re-armed `DozeSensors$TriggerSensor`; that breaks once Android moves from the pulsing-gesture path to the true AoD path, where taps are handled by `DozeSensors`. The rewrite never touches sensor state: AOSP processes every tap normally and re-arms the trigger sensor itself, while the module only suppresses the wake call.
+* **systemui:** suppress the wake at its terminal points — `PulsingGestureListener.onSingleTapUp`, `PowerInteractor.wakeUpIfDozing("PULSING_SINGLE_TAP")`, and the doze chain `DozeTriggers.gentleWakeUp → DozeMachine.wakeUp → DozeService.requestWakeUp`. Single-tap wakes are dropped (reason 9), hardware double taps pass immediately (reason 4), and two single-tap events inside a 1.5 s window wake the device. This removes the reflection, re-arm retries and stale-instance problems of the previous implementation.
+* **build:** fix the `checkHookImports` verification task on Windows by matching `file.invariantSeparatorsPath` instead of `file.path`.
+
 ## [2.0.1-plus.1](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...2.0.1-plus.1) — PlusPixelInjector (2026-12-04)
 
 First release of **PlusPixelInjector**, a fork of
