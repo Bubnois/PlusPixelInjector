@@ -12,7 +12,7 @@ First release of **PlusPixelInjector**, a fork of
 
 ### Bug Fixes
 
-* **systemui:** make double tap to wake reliable by hooking every `DozeTriggers.onSensor` overload, extending the double-tap window after `onDoubleTapEvent` and re-arming the tap sensor through a fallback trigger lookup.
+* **systemui:** make double tap to wake reliable by hooking every `DozeTriggers.onSensor` overload, extending the double-tap window after `onDoubleTapEvent` and re-arming the tap sensor through a live `DozeTriggers → DozeSensors → TriggerSensor` lookup, so it keeps working after SystemUI restarts and module hot reloads instead of only until the next reboot.
 * **build:** fix the `checkHookImports` verification task on Windows by matching `file.invariantSeparatorsPath` instead of `file.path`.
 
 ## [2.0.1](https://github.com/hxreborn/PixelInjector/compare/v2.0.0...v2.0.1) (2026-12-02)

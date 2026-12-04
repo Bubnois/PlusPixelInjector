@@ -6,14 +6,12 @@ import android.os.Looper
 import eu.hxreborn.pixelinjector.Target
 import eu.hxreborn.pixelinjector.prefs.Prefs
 import eu.hxreborn.pixelinjector.util.detail
-import eu.hxreborn.pixelinjector.util.optionalField
-import eu.hxreborn.pixelinjector.util.optionalMethod
+import eu.hxreborn.pixelinjector.util.findFieldUpward
 import eu.hxreborn.pixelinjector.util.orNullIfMissing
 import eu.hxreborn.pixelinjector.util.signature
 import eu.hxreborn.pixelinjector.xposed.Logger
 import eu.hxreborn.pixelinjector.xposed.Switch
 import eu.hxreborn.pixelinjector.xposed.Tweak
-import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.reflect.Field
 import java.lang.reflect.Method
@@ -37,6 +35,8 @@ private const val DOUBLE_TAP_EXTENDED_MS = 1_000L
 
 @Volatile private var doubleTap = false
 
+@Volatile private var warnNoTrigger = false
+
 private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
 @Volatile private var reset: Runnable? = null
@@ -51,11 +51,6 @@ internal val doubleTapToWake =
         key = TWEAK,
         targets = setOf(Target.SYSTEMUI),
         prefs = listOf(switch),
-        saveState = { touchTrigger },
-        restoreState = { saved ->
-            touchTrigger = saved
-            resetDoubleTap()
-        },
         install = XposedModule::installDoubleTapToWake,
     )
 
@@ -71,6 +66,8 @@ private fun resolveMethods(
         .orEmpty()
 
 private fun XposedModule.installDoubleTapToWake(cl: ClassLoader): Boolean {
+    resetDoubleTap()
+    warnNoTrigger = false
     val singleTap = resolveMethods(cl, PULSING_LISTENER, "onSingleTapUp")
     val doubleTapEvent = resolveMethods(cl, PULSING_LISTENER, "onDoubleTapEvent")
     // PixelXpert hooks every onSensor overload. ROMs add overloads of this
@@ -84,8 +81,8 @@ private fun XposedModule.installDoubleTapToWake(cl: ClassLoader): Boolean {
         return false
     }
     val sensor = orNullIfMissing { cl.loadClass(TRIGGER_SENSOR) }
-    pulseReasonField = sensor?.optionalField("mPulseReason")
-    updateListening = sensor?.optionalMethod("updateListening", 0)
+    pulseReasonField = sensor?.findFieldUpward("mPulseReason")
+    updateListening = sensor?.methodUpward("updateListening", 0)
     Logger.info(
         "resolved tweak=$TWEAK members=" +
             (
@@ -108,84 +105,175 @@ private fun XposedModule.installDoubleTapToWake(cl: ClassLoader): Boolean {
             chain.proceed()
         }
     }
-    // Hook EVERY onSensor overload — not just the first one found.
-    // Some ROMs add extra overloads, and hooking only the first one loses taps intermittently (the original bug that PixelXpert fixed).
+    // Decide before the original method runs: the first tap must not reach
+    // DozeTriggers, otherwise a single tap already wakes the device.
     onSensor.forEach { method ->
         hook(method).intercept { chain ->
-            chain.proceed()
-            chain.handleSensor(chain.thisObject, (chain.getArg(0) as? Number)?.toInt() ?: REASON_SENSOR_TAP)
+            if (!switch.enabled) return@intercept chain.proceed()
+            val reason = (chain.getArg(0) as? Number)?.toInt() ?: return@intercept chain.proceed()
+            if (reason != REASON_SENSOR_TAP) return@intercept chain.proceed()
+            if (!doubleTap) {
+                // Resolve the live TriggerSensor from the DozeTriggers instance that
+                // delivered this event. DozeSensors (and its TriggerSensor array) can be
+                // rebuilt on SystemUI restart or hot reload, and a stale reference makes
+                // updateListening a no-op, so the sensor would never deliver the second
+                // tap again.
+                captureTrigger(chain.thisObject)
+                val rearmed = listenAgain()
+                Logger.info(
+                    "tap tweak=$TWEAK phase=first" +
+                        Logger.field("trigger", touchTrigger != null) +
+                        Logger.field("rearmed", rearmed),
+                )
+                if (!rearmed) {
+                    // Never swallow a tap we cannot re-arm: otherwise a single tap would
+                    // disable tap-to-wake until the next SystemUI restart.
+                    return@intercept chain.proceed()
+                }
+                doubleTap = true
+                scheduleReset(DOUBLE_TAP_WINDOW_MS)
+                null
+            } else {
+                Logger.info("tap tweak=$TWEAK phase=second")
+                cancelReset()
+                doubleTap = false
+                chain.proceed()
+            }
         }
     }
-    if (sensor != null && pulseReasonField != null) hookTriggerSensor(sensor)
+    if (sensor != null) hookTriggerSensor(sensor)
     return true
 }
 
-private fun XposedInterface.Chain.handleSensor(view: Any?, reason: Int): Any? {
-    if (!switch.enabled) return proceed()
-    if (reason != REASON_SENSOR_TAP) return proceed()
-    captureTrigger(view)
-    if (!doubleTap) {
-        listenAgain()
-        doubleTap = true
-        scheduleReset(DOUBLE_TAP_WINDOW_MS)
-        return null
-    }
-    cancelReset()
-    doubleTap = false
-    return proceed()
-}
+private fun Class<*>.methodUpward(
+    name: String,
+    argCount: Int,
+): Method? =
+    generateSequence(this) { it.superclass }
+        .firstNotNullOfOrNull { type ->
+            type.declaredMethods
+                .firstOrNull { it.name == name && it.parameterCount == argCount }
+                ?.apply { isAccessible = true }
+        }
 
 private fun matchesTrigger(value: Any?): Boolean {
-    val field = pulseReasonField ?: return false
+    if (value == null) return false
+    val field =
+        pulseReasonField
+            ?: runCatching {
+                value.javaClass.findFieldUpward("mPulseReason")?.also { pulseReasonField = it }
+            }.getOrNull()
+            ?: return false
     return runCatching { field.getInt(value) == REASON_SENSOR_TAP }.getOrDefault(false)
 }
 
 private fun captureTrigger(source: Any?) {
-    if (touchTrigger != null || source == null) return
-    val values = ArrayList<Any?>()
-    generateSequence(source.javaClass) { it.superclass }.forEach { type ->
-        type.declaredFields.forEach { field ->
-            field.isAccessible = true
-            values += runCatching { field.get(source) }.getOrDefault(null)
+    val trigger = findTrigger(source)
+    if (trigger == null) {
+        if (!warnNoTrigger) {
+            warnNoTrigger = true
+            Logger.warn(
+                "touch trigger not found tweak=$TWEAK" +
+                    Logger.field("source", source?.javaClass?.simpleName),
+            )
         }
+        return
     }
-    values.forEach { value ->
-        if (matchesTrigger(value)) {
-            touchTrigger = value
-            return
-        }
-        if (value is Collection<*>) {
-            value.firstOrNull(::matchesTrigger)?.let {
-                touchTrigger = it
-                return
-            }
+    if (touchTrigger !== trigger) {
+        Logger.info("touch trigger refreshed tweak=$TWEAK source=doze")
+    }
+    touchTrigger = trigger
+    warnNoTrigger = false
+}
+
+// DozeTriggers -> mDozeSensors -> mTriggerSensors[]. Walking the live graph keeps
+// the reference valid across DozeSensors rebuilds and module hot reloads, where a
+// constructor hook may have run for an object that is already gone.
+private fun findTrigger(source: Any?): Any? {
+    if (source == null) return null
+    if (matchesTrigger(source)) return source
+    val candidateArrays =
+        listOf(
+            readField(source, "mTriggerSensors"),
+            readField(readField(source, "mDozeSensors"), "mTriggerSensors"),
+        )
+    return candidateArrays.firstNotNullOfOrNull { sensors ->
+        when (sensors) {
+            is Array<*> -> sensors.firstOrNull(::matchesTrigger)
+            is Iterable<*> -> sensors.firstOrNull(::matchesTrigger)
+            else -> null
         }
     }
 }
+
+private fun readField(
+    instance: Any?,
+    name: String,
+): Any? =
+    if (instance == null) {
+        null
+    } else {
+        runCatching {
+            instance.javaClass.findFieldUpward(name)?.get(instance)
+        }.getOrNull()
+    }
 
 private fun XposedModule.hookTriggerSensor(sensor: Class<*>) {
     for (constructor in sensor.declaredConstructors) {
         hook(constructor).intercept { chain ->
             val result = chain.proceed()
             chain.thisObject?.let { instance ->
-                if (matchesTrigger(instance)) touchTrigger = instance
+                if (matchesTrigger(instance)) {
+                    touchTrigger = instance
+                    warnNoTrigger = false
+                    Logger.info("touch trigger captured tweak=$TWEAK source=ctor")
+                }
             }
             result
         }
     }
 }
 
-private fun listenAgain() {
-    val trigger = touchTrigger ?: return
-    val method = updateListening ?: return
-    try {
+private fun listenAgain(): Boolean {
+    val trigger = touchTrigger
+    val method = updateListening
+    if (trigger == null || method == null) {
+        if (!warnNoTrigger) {
+            warnNoTrigger = true
+            Logger.warn(
+                "listen skipped tweak=$TWEAK reason=no-trigger" +
+                    Logger.field("trigger", trigger != null) +
+                    Logger.field("method", method != null),
+            )
+        }
+        return false
+    }
+    return try {
         method.invoke(trigger)
+        // updateListening() only registers the sensor when it is requested and enabled.
+        // If the sensor is not actually listening after the call, swallowing this tap
+        // would make tap-to-wake dead until the next SystemUI restart.
+        val registered = readBooleanField(trigger, "mRegistered") ?: true
+        if (!registered) {
+            Logger.warn("listen skipped tweak=$TWEAK reason=not-registered")
+        }
+        registered
     } catch (e: Exception) {
         Logger.warn("listen failed tweak=$TWEAK reason=${e.detail()}", e)
+        false
     } catch (e: LinkageError) {
         Logger.warn("listen failed tweak=$TWEAK reason=${e.detail()}", e)
+        false
     }
 }
+
+private fun readBooleanField(
+    instance: Any,
+    name: String,
+): Boolean? =
+    runCatching {
+        instance.javaClass.findFieldUpward(name)?.getBoolean(instance)
+    }.getOrNull()
 
 private fun scheduleReset(delay: Long) {
     val runnable =

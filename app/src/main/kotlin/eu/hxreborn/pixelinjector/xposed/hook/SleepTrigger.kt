@@ -1,7 +1,6 @@
 package eu.hxreborn.pixelinjector.xposed.hook
 
 import android.annotation.SuppressLint
-
 import android.content.Context
 import android.os.Bundle
 import android.os.PowerManager
@@ -110,8 +109,3 @@ private fun runRootCommand(command: String): Pair<Int, String> {
         if (process.isAlive) process.destroyForcibly()
     }
 }
-
-
-
-
-
