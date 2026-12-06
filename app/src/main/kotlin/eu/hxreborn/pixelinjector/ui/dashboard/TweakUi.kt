@@ -296,13 +296,6 @@ val tweakUis: List<TweakUi> =
             TweakGroup.SYSTEM_UI,
         ),
         TweakUi(
-            "DoubleTapToWake",
-            Prefs.DOUBLE_TAP_TO_WAKE,
-            R.string.tweak_double_tap_wake,
-            R.string.tweak_double_tap_wake_desc,
-            TweakGroup.SYSTEM_UI,
-        ),
-        TweakUi(
             "DoubleTapSleepLockscreen",
             Prefs.DOUBLE_TAP_SLEEP_LOCKSCREEN,
             R.string.tweak_double_tap_sleep_lockscreen,
@@ -507,7 +500,6 @@ private val tweakSymbols: Map<String, ImageVector> =
         "NowPlayingChip" to Icons.Outlined.MusicNote,
         "DownloadChip" to Icons.Outlined.Download,
         "StatusBarDoubleTap" to Icons.Outlined.TouchApp,
-        "DoubleTapToWake" to Icons.Outlined.TouchApp,
         "DoubleTapSleepLockscreen" to Icons.Outlined.Bedtime,
         "HideCarrierText" to Icons.Outlined.SignalCellularOff,
         "ForceNewTask" to Icons.Outlined.Layers,

@@ -24,7 +24,6 @@ import eu.hxreborn.pixelinjector.xposed.hook.systemui.autoBrightness
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.biometricBypass
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.chargingDetails
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.doubleTapSleepLockscreen
-import eu.hxreborn.pixelinjector.xposed.hook.systemui.doubleTapToWake
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.downloadChip
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.emptyShade
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.expandNotifications
@@ -61,7 +60,6 @@ internal val tweaks: List<Tweak> =
         fingerprintIcon,
         hideShortcutCircles,
         statusBarDoubleTap,
-        doubleTapToWake,
         doubleTapSleepLockscreen,
         hideCarrierText,
         forceNewTask,

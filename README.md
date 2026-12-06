@@ -13,31 +13,6 @@
 
 <p align="center">Always-on Pixel fixes in one Xposed module</p>
 
-
-## PlusPixelInjector additions
-
-Fork of [PixelInjector](https://github.com/hxreborn/PixelInjector) v2.0.1 by hxreborn.
-
-### Preferences
-
-All keys below are `BoolPref` entries registered in `Prefs.kt`, scoped to `systemui`:
-
-- `systemui.notificationFooter` - master switch. With all three button keys below enabled the whole footer button container is hidden with `GONE`; with at least one disabled only the enabled buttons are hidden.
-- `systemui.notificationFooter.hideClear` - Clear all button.
-- `systemui.notificationFooter.hideHistory` - notification history button.
-- `systemui.notificationFooter.hideSettings` - notification settings button.
-- `systemui.notificationFooter.hideSilent` - silent notifications section header (`SectionHeaderView`, `GONE` plus an `OnDrawListener`). Independent of the three button keys.
-- `systemui.doubleTapToWake` - blocks single-tap wake via `PulsingGestureListener.onSingleTapUp`, hooks every `DozeTriggers.onSensor` overload for reason 9, resolves the live `DozeSensors$TriggerSensor` from the `DozeTriggers → DozeSensors → TriggerSensor` graph and re-arms it with `updateListening` on every first tap (survives SystemUI restarts and hot reloads). 1.5 s double-tap window (2 s after `onDoubleTapEvent`), independent windows for the gesture and doze-sensor paths, and a re-arm retry so slow taps after deep idle still wake the device.
-- `systemui.doubleTapSleepLockscreen` - `PulsingGestureListener.onDoubleTapEvent`, `SleepTrigger` calls `lockNow` then `goToSleep`, 500 ms debounce, no vibration.
-- `systemui.hideCarrierText` - clears `CarrierTextController.mView` text, suppresses callback `updateCarrierInfo`, restores via `updateCarrierText`.
-
-### Sources
-
-- Notification footer: [Iconify](https://github.com/Mahmud0808/Iconify), DrDisagree / Mahmud0808.
-- Double tap wake, double tap lock screen sleep, hide carrier text: [PixelXpert-Next](https://github.com/anirudhgupta109/PixelXpert-Next), @siavash79, @ElTifo, @anirudhgupta109.
-- Base project: [hxreborn/PixelInjector](https://github.com/hxreborn/PixelInjector) v2.0.1.
-
-
 <details>
 <summary><img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/icons/photo_library.svg" width="20" alt=""> Screenshots</summary>
 

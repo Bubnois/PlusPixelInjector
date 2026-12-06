@@ -578,6 +578,7 @@ class MainViewModel(
 
     fun onResumeSupport() {
         betterfox.onResume(support.autoCheckUpdates.value)
+        support.checkRelease(force = false)
         support.refreshStatuses()
         support.retryWaiting()
     }

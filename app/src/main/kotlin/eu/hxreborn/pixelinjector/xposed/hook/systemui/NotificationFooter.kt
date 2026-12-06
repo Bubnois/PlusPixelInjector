@@ -386,7 +386,7 @@ private class FooterBindings(
             val button = buttons[view] ?: return@forEach
             hider.apply(allowIndividual && shouldHide(button))
         }
-        silent.values.forEach { it.apply(hideSilent.enabled) }
+        silent.values.forEach { it.apply(enabled && hideSilent.enabled) }
     }
 
     private fun shouldHide(button: FooterButton): Boolean =

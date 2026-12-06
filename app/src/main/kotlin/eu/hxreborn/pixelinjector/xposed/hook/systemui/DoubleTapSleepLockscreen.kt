@@ -35,7 +35,7 @@ private const val SLEEP_DEBOUNCE_MS = 500L
 
 @Volatile private var panel: Any? = null
 
-private val trigger = SleepTrigger(TWEAK, viaRoot = false)
+private val trigger = SleepTrigger(TWEAK, viaRoot = false, haptic = false)
 private val switch = Switch(Prefs.DOUBLE_TAP_SLEEP_LOCKSCREEN)
 
 internal val doubleTapSleepLockscreen =

@@ -79,8 +79,6 @@
     <string name="tweak_heads_up_seconds_desc">Stock is 5 seconds</string>
     <string name="tweak_status_bar_double_tap">Double tap status bar to sleep</string>
     <string name="tweak_status_bar_double_tap_desc">Sleeps the phone on a double tap of the status bar</string>
-    <string name="tweak_double_tap_wake">Double tap to wake</string>
-    <string name="tweak_double_tap_wake_desc">Wakes the phone only on a double tap. Disables single-tap to wake</string>
     <string name="tweak_double_tap_sleep_lockscreen">Double tap lock screen to sleep</string>
     <string name="tweak_double_tap_sleep_lockscreen_desc">Sleeps the phone on a double tap of the lock screen</string>
     <string name="tweak_hide_carrier_text">Hide carrier text</string>

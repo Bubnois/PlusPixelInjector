@@ -1,51 +1,17 @@
-## [2.0.1-plus.4](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...2.0.1-plus.4) — PlusPixelInjector (2026-12-04)
+## [2.0.2](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...v2.0.2) (2026-12-06)
 
 ### Bug Fixes
 
-* **systemui:** read the wake reason of `PowerInteractor#wakeUpIfDozing` by type instead of by position. Newer builds declare it as `(int, String)` while the code expected `(String, int)`, so the reason string was never found and single-tap wake was not blocked at all.
-* **systemui:** log the unmatched doze reason so a device-specific wake path is visible in the module log.
+* **tweak:** crop the CrtScreenOff container with public setCrop ([54d2ca9](https://github.com/hxreborn/PixelInjector/commit/54d2ca9ad318e674aee1fcdc3768d6bc00863a9e)), closes [#116](https://github.com/hxreborn/PixelInjector/issues/116) [#117](https://github.com/hxreborn/PixelInjector/issues/117)
+* **tweak:** skip AutoBrightness on a View brightness slider ([ffe5209](https://github.com/hxreborn/PixelInjector/commit/ffe5209e7dbb3f6edd307b299ae8439bc15370f0)), closes [#112](https://github.com/hxreborn/PixelInjector/issues/112)
+* **tweak:** skip HideDndIcon below Android 17 ([07397df](https://github.com/hxreborn/PixelInjector/commit/07397dfb1ac6cdd4c8a5c23978b96afaf3643d61)), closes [#114](https://github.com/hxreborn/PixelInjector/issues/114) [#115](https://github.com/hxreborn/PixelInjector/issues/115)
+* **tweak:** skip HideDndIcon on a zen view model without an icon ([569db7b](https://github.com/hxreborn/PixelInjector/commit/569db7b86e04b4ecd23a32b586999d98f0edb231)), closes [#110](https://github.com/hxreborn/PixelInjector/issues/110)
+* **tweak:** skip TunerIcons below Android 17 ([c045cbf](https://github.com/hxreborn/PixelInjector/commit/c045cbfa6ef22da2d8f315cd97ac4f66b90dc315)), closes [#114](https://github.com/hxreborn/PixelInjector/issues/114) [#115](https://github.com/hxreborn/PixelInjector/issues/115)
+* **tweak:** skip TunerIcons on the flow-based status icon list ([34dfb06](https://github.com/hxreborn/PixelInjector/commit/34dfb0659bfe63385e0cb28871e04b93275e69f5)), closes [#110](https://github.com/hxreborn/PixelInjector/issues/110)
 
-## [2.0.1-plus.3](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...2.0.1-plus.3) — PlusPixelInjector (2026-12-04)
+### Dependencies
 
-### Bug Fixes
-
-* **systemui:** stop swallowing `PulsingGestureListener.onSingleTapUp`. Some ROMs run their own double-tap detection inside that callback, so returning early there broke double tap completely. Gesture callbacks are now only observed; the first single tap is stopped at `PowerInteractor.wakeUpIfDozing`, and a confirmed `PULSING_DOUBLE_TAP` passes straight through.
-* **systemui:** use independent 1.5 s windows for the gesture and doze-sensor wake paths with `elapsedRealtime()`, and keep the doze sensor entirely untouched so AOSP always re-arms it.
-
-## [2.0.1-plus.2](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...2.0.1-plus.2) — PlusPixelInjector (2026-12-04)
-
-**PlusPixelInjector** is a fork of
-[hxreborn/PixelInjector](https://github.com/hxreborn/PixelInjector) v2.0.1.
-
-### Bug Fixes
-
-* **systemui:** rewrite double tap to wake from scratch so it keeps working after the screen has been off for a while. The previous port swallowed `DozeTriggers.onSensor` and manually re-armed `DozeSensors$TriggerSensor`; that breaks once Android moves from the pulsing-gesture path to the true AoD path, where taps are handled by `DozeSensors`. The rewrite never touches sensor state: AOSP processes every tap normally and re-arms the trigger sensor itself, while the module only suppresses the wake call.
-* **systemui:** suppress the wake at its terminal points — `PulsingGestureListener.onSingleTapUp`, `PowerInteractor.wakeUpIfDozing("PULSING_SINGLE_TAP")`, and the doze chain `DozeTriggers.gentleWakeUp → DozeMachine.wakeUp → DozeService.requestWakeUp`. Single-tap wakes are dropped (reason 9), hardware double taps pass immediately (reason 4), and two single-tap events inside a 1.5 s window wake the device. This removes the reflection, re-arm retries and stale-instance problems of the previous implementation.
-* **build:** fix the `checkHookImports` verification task on Windows by matching `file.invariantSeparatorsPath` instead of `file.path`.
-
-## [2.0.1-plus.1](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...2.0.1-plus.1) — PlusPixelInjector (2026-12-04)
-
-First release of **PlusPixelInjector**, a fork of
-[hxreborn/PixelInjector](https://github.com/hxreborn/PixelInjector) v2.0.1.
-
-### Features
-
-* **systemui:** hide the notification footer buttons (Clear all, notification history, notification settings) and the silent notifications header. Ported from [Iconify](https://github.com/Mahmud0808/Iconify) by DrDisagree / Mahmud0808.
-* **systemui:** double tap to wake while single taps are ignored. Hooks `PulsingGestureListener.onSingleTapUp` and every `DozeTriggers.onSensor` overload, using a 1.5 s double-tap window (extended to 2 s once `onDoubleTapEvent` confirms a real double tap), with independent windows for the gesture and doze-sensor paths. Ported from [PixelXpert](https://github.com/anirudhgupta109/PixelXpert-Next) by @siavash79, @ElTifo and @anirudhgupta109.
-* **systemui:** double tap the lock screen to sleep, without haptic feedback. Ported from PixelXpert by @siavash79, @ElTifo and @anirudhgupta109.
-* **systemui:** hide carrier text on the lock screen. Ported from PixelXpert by @siavash79, @ElTifo and @anirudhgupta109.
-
-### Bug Fixes
-
-* **systemui:** keep double tap to wake working after prolonged idle, SystemUI restarts and module hot reloads. The live `DozeSensors$TriggerSensor` is now resolved from `DozeTriggers → DozeSensors → mTriggerSensors` on every first tap, re-armed with `updateListening()`, and the tap is only swallowed when the sensor reports `mRegistered`, so tap-to-wake can no longer end up permanently disabled.
-* **systemui:** fix double tap to wake needing many taps after the device sits idle for a while. The touch controller reports the first taps late after deep sleep, so the old 400 ms window kept expiring and every tap became a new first tap. The window is now 1.5 s (2 s after `onDoubleTapEvent`), the gesture and doze-sensor paths keep separate windows, the state uses `elapsedRealtime()` so it cannot survive a suspend, and the sensor is re-checked 150 ms after re-arming.
-* **systemui:** stop restoring a stale `TriggerSensor` across hot reloads; a restored instance can belong to a dead `DozeSensors` object and silently break re-arming.
-* **build:** fix the `checkHookImports` verification task on Windows by matching `file.invariantSeparatorsPath` instead of `file.path`.
-
-### Credits
-
-* Base project: [hxreborn/PixelInjector](https://github.com/hxreborn/PixelInjector) v2.0.1.
-* Gesture and notification tweaks: Iconify and PixelXpert-Next, as credited per feature above.
+* **deps:** bump Kotlin to 2.5.0, Compose BOM and navigation3 ([c26fc56](https://github.com/hxreborn/PixelInjector/commit/c26fc56fea9d1c9712ddfa880ec4a57616c12e63))
 
 ## [2.0.1](https://github.com/hxreborn/PixelInjector/compare/v2.0.0...v2.0.1) (2026-12-02)
 

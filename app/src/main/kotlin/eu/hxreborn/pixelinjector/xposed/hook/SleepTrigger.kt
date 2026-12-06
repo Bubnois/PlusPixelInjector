@@ -5,6 +5,8 @@ import android.content.Context
 import android.os.Bundle
 import android.os.PowerManager
 import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.view.KeyEvent
 import eu.hxreborn.pixelinjector.util.detail
 import eu.hxreborn.pixelinjector.xposed.Logger
@@ -18,6 +20,7 @@ private const val ROOT_SLEEP_COMMAND = "input keyevent ${KeyEvent.KEYCODE_SLEEP}
 internal class SleepTrigger(
     private val tweak: String,
     private val viaRoot: Boolean,
+    private val haptic: Boolean = true,
 ) {
     private val pending = AtomicBoolean(false)
 
@@ -25,6 +28,11 @@ internal class SleepTrigger(
     fun sleep(context: Context) {
         if (!pending.compareAndSet(false, true)) return
         try {
+            if (haptic) {
+                context
+                    .getSystemService(Vibrator::class.java)
+                    ?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+            }
             if (viaRoot) {
                 thread(name = "PixelInjector-$tweak") {
                     try {

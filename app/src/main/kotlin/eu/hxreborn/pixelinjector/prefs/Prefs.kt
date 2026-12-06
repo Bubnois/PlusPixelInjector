@@ -143,7 +143,6 @@ object Prefs {
     val FINGERPRINT_TINT = BoolPref("systemui.fingerprintIcon.tint", false).register()
     val HIDE_SHORTCUT_CIRCLES = BoolPref("systemui.hideShortcutCircles", false).register()
     val STATUS_BAR_DOUBLE_TAP = BoolPref("systemui.statusBarDoubleTap", false).register()
-    val DOUBLE_TAP_TO_WAKE = BoolPref("systemui.doubleTapToWake", false).register()
     val DOUBLE_TAP_SLEEP_LOCKSCREEN =
         BoolPref(
             "systemui.doubleTapSleepLockscreen",

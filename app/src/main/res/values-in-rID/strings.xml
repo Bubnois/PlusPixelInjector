@@ -79,6 +79,10 @@
     <string name="tweak_heads_up_seconds_desc">Bawaan adalah 5 detik</string>
     <string name="tweak_status_bar_double_tap">Ketuk dua kali bilah status untuk tidur</string>
     <string name="tweak_status_bar_double_tap_desc">Mematikan layar ponsel saat bilah status diketuk dua kali</string>
+    <string name="tweak_double_tap_sleep_lockscreen">Ketuk dua kali layar kunci untuk tidur</string>
+    <string name="tweak_double_tap_sleep_lockscreen_desc">Mematikan layar ponsel saat layar kunci diketuk dua kali</string>
+    <string name="tweak_hide_carrier_text">Sembunyikan teks operator</string>
+    <string name="tweak_hide_carrier_text_desc">Menghapus nama operator dari layar kunci</string>
     <string name="tweak_new_task">Paksa NEW_TASK</string>
     <string name="tweak_new_task_desc">Memulai aktivitas yang cocok dengan NEW_TASK</string>
     <string name="tweak_new_task_rules">Aturan NEW_TASK</string>
