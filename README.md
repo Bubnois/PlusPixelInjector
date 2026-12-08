@@ -1,9 +1,9 @@
-># +PixelInjector
->Fork that includes a few tweaks from other Xposed-based solutions.
->### <img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/icons/phone_android.svg" width="20" alt=""> System UI
->- **Notification footer buttons:** hides the buttons shown under >notification stack (Clear all, Notification history, Settings, "Silent" notifications header). Ported from [Iconify](https://github.com/Mahmud0808/Iconify)
->- **Double tap lockscreen to sleep.** Ported from [PixelXpert-Next](https://github.com/anirudhgupta109/PixelXpert-Next)
->- **Hide carrier on lockscreen**
+# +PixelInjector
+Fork that includes a few tweaks from other Xposed-based solutions:
+### <img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/icons/phone_android.svg" width="20" alt=""> System UI
+- **Notification footer buttons:** hides the buttons shown under >notification stack (Clear all, Notification history, Settings, "Silent" notifications header). Ported from [Iconify](https://github.com/Mahmud0808/Iconify)
+- **Double tap lockscreen to sleep.** Ported from [PixelXpert-Next](https://github.com/anirudhgupta109/PixelXpert-Next)
+- **Hide carrier on lockscreen**
 
 ***
 
