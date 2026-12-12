@@ -44,7 +44,7 @@
     <string name="tweak_ongoing_no_dismiss">Pin ongoing notifications</string>
     <string name="tweak_ongoing_no_dismiss_desc">Stops swiping away ongoing notifications like media and VPN</string>
     <string name="tweak_hide_dnd_icon">Hide Do Not Disturb icon</string>
-    <string name="tweak_hide_dnd_icon_desc">Removes the Modes icon from the status bar on Android 17 while Do Not Disturb is on</string>
+    <string name="tweak_hide_dnd_icon_desc">Removes the Modes icon from the status bar while Do Not Disturb is on</string>
     <string name="tweak_tuner_icons">System UI Tuner icons</string>
     <string name="tweak_tuner_icons_desc">Makes the System UI Tuner status bar switches hide their icons again on Android 17</string>
     <string name="tweak_charging_details">Charging details</string>
@@ -102,6 +102,8 @@
     <string name="tweak_hide_pill_desc">Makes the navigation handle transparent</string>
     <string name="tweak_nav_space">Navigation bar space</string>
     <string name="tweak_nav_space_desc">Keeps this percent of the stock space under apps</string>
+    <string name="tweak_tint_pill">Tint gesture pill</string>
+    <string name="tweak_tint_pill_desc">Paints the navigation handle in the wallpaper accent color</string>
     <string name="tweak_hide_search_bar">Hide search bar</string>
     <string name="tweak_hide_search_bar_desc">Hides the search bar above the hotseat and frees the row it reserves</string>
     <string name="tweak_hide_app_shortcuts">Hide app shortcuts</string>
